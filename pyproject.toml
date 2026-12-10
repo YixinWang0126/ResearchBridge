@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "researchbridge"
+version = "0.1.0"
+requires-python = ">=3.10"
+description = "Audited experiment evidence and agent handoffs over MCP"
+readme = "README.md"
+dependencies = ["mcp>=2.3,<3", "jsonschema>=4.23,<5", "uvicorn>=0.34,<1"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+researchbridge = "researchbridge.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
