@@ -10,7 +10,7 @@ ResearchBridge is a self-hosted MCP server for **searching experiment records, t
 | Verify the evidence | Retrieve an experiment's conditions, metrics, report, attestation and content digest. Historical imports and attested bundles have distinct evidence states. |
 | Hand off a suggestion | Submit a suggestion with experiment IDs and digests. A local execution agent or operator can retrieve it and acknowledge the exact message. |
 
-ResearchBridge stores experiment evidence and the handoff inbox in SQLite. A passing attestation and a scientific decision record different facts. For example, an attested experiment can return a valid `NO_GO` result. A handoff receipt records either `QUEUED` or `RECEIVED`; experiment authorization stays with the execution workflow.
+ResearchBridge stores experiment evidence and the handoff inbox in SQLite. A passing attestation and a scientific decision record different facts. For example, an attested experiment can return a valid `NO_GO` result. A handoff receipt records either `QUEUED` or `RECEIVED`. Experiment authorization stays with the execution workflow.
 
 ```mermaid
 flowchart LR
