@@ -1,99 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="392" viewBox="0 0 1120 392" role="img" aria-labelledby="title desc">
-  <title id="title">ResearchBridge workflow</title>
-  <desc id="desc">Work environments publish experiment bundles. External MCP clients search the catalog and submit suggestions. Local receivers pull suggestions and acknowledge receipt.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="465" viewBox="0 0 900 465" role="img" aria-labelledby="title desc">
+  <title id="title">ResearchBridge evidence and suggestion flow</title>
+  <desc id="desc">The work environment publishes an experiment bundle. The analysis agent searches and reads records from ResearchBridge, then submits an evidence-linked suggestion. The work environment reads the suggestion and acknowledges its digest. The analysis agent checks the receipt.</desc>
   <defs>
-    <linearGradient id="center" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#e8f0ff"/>
-      <stop offset="1" stop-color="#ecf7ff"/>
-    </linearGradient>
-    <marker id="blueTip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse" markerUnits="strokeWidth">
-      <path d="M0 0.4 L6.4 3.5 L0 6.6 Z" fill="#3970c6"/>
-    </marker>
-    <marker id="tealTip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse" markerUnits="strokeWidth">
-      <path d="M0 0.4 L6.4 3.5 L0 6.6 Z" fill="#247e75"/>
+    <marker id="arrow" markerWidth="9" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="m1 1 7 4-7 4" fill="none" stroke="#344358" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
-  <rect x="0.5" y="0.5" width="1119" height="391" rx="22" fill="#f8faff" stroke="#d8e2f0"/>
-  <g stroke-width="1.2">
-    <rect x="22" y="24" width="317" height="344" rx="17" fill="#f1f5fb" stroke="#dfE7f3"/>
-    <rect x="394" y="24" width="332" height="344" rx="17" fill="url(#center)" stroke="#c7d9fb"/>
-    <rect x="781" y="24" width="317" height="344" rx="17" fill="#f1f5fb" stroke="#dfe7f3"/>
-    <path d="M41 103 H320 M413 103 H707 M800 103 H1079" fill="none" stroke="#d2dfee"/>
-  </g>
 
-  <g font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" fill="#142746">
-    <g font-size="22" font-weight="700">
-      <text x="42" y="63">Work environment</text>
-      <text x="414" y="63">ResearchBridge</text>
-      <text x="801" y="63">External MCP client</text>
-    </g>
-    <g font-size="14.5" fill="#435677">
-      <text x="42" y="85">Server, workstation, or project workspace</text>
-      <text x="414" y="85">MCP tools and persistent storage</text>
-      <text x="801" y="85">Analysis or review agent</text>
-    </g>
+  <rect x=".5" y=".5" width="899" height="464" rx="6" fill="#f8fafc" stroke="#d5dce5"/>
+  <path d="M1 73.5H899 M24 215.5H876" stroke="#d5dce5"/>
+  <path d="M154 74v367 M450 74v367 M746 74v367" fill="none" stroke="#adb9c8" stroke-dasharray="3 5"/>
 
-    <g fill="#fff" stroke="#d4dfef" stroke-width="1.2">
-      <rect x="42" y="124" width="277" height="90" rx="13"/>
-      <rect x="414" y="124" width="292" height="90" rx="13"/>
-      <rect x="801" y="124" width="277" height="90" rx="13"/>
-      <rect x="42" y="253" width="277" height="90" rx="13"/>
-      <rect x="414" y="253" width="292" height="90" rx="13"/>
-      <rect x="801" y="253" width="277" height="90" rx="13"/>
+  <g fill="#172435" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <g font-size="20" font-weight="650">
+      <text x="154" y="34">Work environment</text>
+      <text x="450" y="34">ResearchBridge</text>
+      <text x="746" y="34">Analysis agent</text>
+    </g>
+    <g font-size="14" fill="#45566a">
+      <text x="154" y="56">Runs and reviews experiments</text>
+      <text x="450" y="56">MCP tools and SQLite</text>
+      <text x="746" y="56">Uses an MCP client</text>
+    </g>
+    <g text-anchor="start" font-size="14" font-weight="650" fill="#2b604d">
+      <text x="24" y="104">Evidence</text>
+      <text x="24" y="245">Handoff</text>
     </g>
 
-    <g fill="#e9f1ff">
-      <rect x="57" y="147" width="34" height="34" rx="9"/>
-      <rect x="429" y="147" width="34" height="34" rx="9"/>
-      <rect x="816" y="147" width="34" height="34" rx="9"/>
-    </g>
-    <g fill="#e6f6f2">
-      <rect x="57" y="276" width="34" height="34" rx="9"/>
-      <rect x="429" y="276" width="34" height="34" rx="9"/>
-      <rect x="816" y="276" width="34" height="34" rx="9"/>
-    </g>
-    <g fill="none" stroke="#3970c6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M67 155 H81 V173 H67 Z M70 160 H78 M70 164 H78 M70 168 H75"/>
-      <path d="M437 159 Q446 153 455 159 V171 Q446 176 437 171 Z M437 159 Q446 164 455 159 M437 165 Q446 170 455 165"/>
-      <circle cx="831" cy="162" r="5.5"/>
-      <path d="M835 166 L840 171"/>
-    </g>
-    <g fill="none" stroke="#247e75" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M68 293 L72 297 L81 287"/>
-      <path d="M437 289 H455 V300 H437 Z M440 289 L442 284 H450 L452 289 M443 293 H449"/>
-      <path d="M825 285 H842 V297 H834 L829 301 V297 H825 Z M829 289 H838 M829 293 H835"/>
-    </g>
-
-    <g font-size="18.5" font-weight="700">
-      <text x="103" y="158">Existing workflow</text>
-      <text x="475" y="158">Evidence catalog</text>
-      <text x="862" y="158">Review the evidence</text>
-      <text x="103" y="287">Local receiver</text>
-      <text x="475" y="287">Handoff inbox</text>
-      <text x="862" y="287">Propose a next step</text>
-    </g>
-    <g font-size="14.5" fill="#435677">
-      <text x="103" y="180">Experiments and checks</text>
-      <text x="475" y="180">Conditions, metrics, and reports</text>
-      <text x="862" y="180">Search and compare records</text>
-      <text x="103" y="309">Execution agent or operator</text>
-      <text x="475" y="309">Suggestions and receipts</text>
-      <text x="862" y="309">Cite supporting records</text>
+    <g font-size="16">
+      <text x="302" y="113">Publish experiment bundle</text>
+      <text x="598" y="143">Search and read</text>
+      <text x="598" y="173">Records and digests</text>
+      <text x="598" y="251">Submit evidence-linked suggestion</text>
+      <text x="302" y="283">Read inbox</text>
+      <text x="302" y="315">Queued suggestion and digest</text>
+      <text x="302" y="347">Acknowledge message digest</text>
+      <text x="598" y="379">Check receipt</text>
+      <text x="598" y="411" fill="#2b604d" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-weight="650">RECEIVED</text>
     </g>
   </g>
 
-  <g fill="none" stroke-width="1.8" stroke-linecap="round">
-    <path d="M328 178 H405" stroke="#3970c6" marker-end="url(#blueTip)"/>
-    <path d="M792 178 H715" stroke="#3970c6" marker-end="url(#blueTip)"/>
-    <path d="M329 303 H405" stroke="#247e75" marker-start="url(#tealTip)" marker-end="url(#tealTip)"/>
-    <path d="M792 291 H715" stroke="#247e75" marker-end="url(#tealTip)"/>
-    <path d="M715 322 H792" stroke="#247e75" stroke-dasharray="4 4" marker-end="url(#tealTip)"/>
-  </g>
-  <g text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="650">
-    <text x="366" y="164" fill="#285aa6">Publish</text>
-    <text x="754" y="164" fill="#285aa6">Query</text>
-    <text x="366" y="289" fill="#18685f">Pull &amp; ack</text>
-    <text x="754" y="277" fill="#18685f">Submit</text>
-    <text x="754" y="347" fill="#18685f">Receipt</text>
+  <g fill="none" stroke="#344358" stroke-width="1.4" marker-end="url(#arrow)">
+    <path d="M154 122H450"/>
+    <path d="M746 152H450"/>
+    <path d="M450 182H746" stroke-dasharray="4 3"/>
+    <path d="M746 260H450"/>
+    <path d="M154 292H450"/>
+    <path d="M450 324H154" stroke-dasharray="4 3"/>
+    <path d="M154 356H450"/>
+    <path d="M746 388H450"/>
+    <path d="M450 420H746" stroke-dasharray="4 3"/>
   </g>
 </svg>

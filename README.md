@@ -6,7 +6,8 @@
   <a href="#overview">Overview</a> ·
   <a href="#when-to-use-it">Use cases</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#getting-started">Getting started</a>
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#measured-example">Measured example</a>
 </p>
 
 ## Overview
@@ -27,7 +28,7 @@ ResearchBridge is a self-hosted **Model Context Protocol (MCP) server** for team
 
 ## How it works
 
-![ResearchBridge architecture. The local environment publishes experiment bundles to an evidence catalog. An external MCP client reads the evidence and submits suggestions to an inbox that a local receiver can acknowledge.](docs/assets/researchbridge-architecture.svg)
+![ResearchBridge sequence diagram. The work environment publishes bundles. The analysis agent searches and reads records, submits an evidence-linked suggestion, and checks its receipt after the local receiver acknowledges it.](docs/assets/researchbridge-architecture.svg)
 
 1. **Publish a bundle.** The operator registers a manifest, metrics and a report. An attestation, when available, records the verifier and binds the artifact hashes. Imported historical notes carry a separate evidence status.
 2. **Read the records over MCP.** An analysis agent starts with the research map, searches for related work and reads the records it needs. An attestation describes how the evidence was checked. The scientific decision describes the outcome under the recorded conditions.
@@ -48,11 +49,23 @@ researchbridge publish path/to/experiment-bundle
 
 Configure your local MCP client to launch `researchbridge stdio` from the project directory. Use `researchbridge --db PATH stdio` to select a specific catalog. For handoff, the local receiver can read and acknowledge messages with the CLI or connect over MCP using `stdio --receiver`.
 
-- [Experiment bundle format](docs/bundles.md)
-- [CPU demo and client walkthrough](docs/demo.md)
-- [Evaluation methodology and measured results](docs/evaluation.md)
+See the [experiment bundle format](docs/bundles.md) to register your own records.
 
-The walkthrough uses public sample data to demonstrate the workflow. The evaluation compares the same model using raw file access and ResearchBridge on a 12-question sample of evidence-retrieval tasks.
+## Measured example
+
+An analysis agent joining a project needs to tell verified results from old drafts. In the public cache demo, both `cyclic-lru-8` and `cyclic-lru-8-legacy` concern the same cache policy and capacity. The current run is attested and records a `NO_GO` decision. The old draft reports `GO` and is marked `HISTORICAL`. ResearchBridge exposes the evidence status and the scientific decision as separate fields, so the agent can find and cite the run that answers the question.
+
+We tested retrieval on 12 questions about metrics, comparisons, evidence status and the scope of conclusions. Both arms used GPT-6 Luna, the same public CPU-generated corpus and the same tool budgets. The file arm could list and read the source files. The ResearchBridge arm used the MCP server's structured retrieval tools through the benchmark harness, which calls the catalog handlers in-process.
+
+| Metric | Direct file access | ResearchBridge |
+| --- | ---: | ---: |
+| Correct answer | 5/12 | **7/12** |
+| Exact set of cited experiment IDs | 1/12 | **8/12** |
+| Correct answer and citations | 1/12 | **7/12** |
+| Total reported tokens | 926,163 | **716,932** |
+| Sum of case durations | 702.8 s | **660.9 s** |
+
+In this run, the structured tools yielded six more fully correct answers and used **22.6% fewer reported tokens**. The comparison covers one model and one small corpus. It measures evidence retrieval, while the walkthrough exercises suggestion delivery and acknowledgment separately. [Evaluation details](docs/evaluation.md) · [Run the CPU demo](docs/demo.md)
 
 ## Development
 
