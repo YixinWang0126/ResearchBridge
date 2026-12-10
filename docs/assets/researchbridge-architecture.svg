@@ -1,54 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="465" viewBox="0 0 900 465" role="img" aria-labelledby="title desc">
-  <title id="title">ResearchBridge evidence and suggestion flow</title>
-  <desc id="desc">The work environment publishes an experiment bundle. The analysis agent searches and reads records from ResearchBridge, then submits an evidence-linked suggestion. The work environment reads the suggestion and acknowledges its digest. The analysis agent checks the receipt.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="325" viewBox="0 0 930 325" role="img" aria-labelledby="title desc">
+  <title id="title">How two workspaces collaborate through ResearchBridge</title>
+  <desc id="desc">Reading from left to right, an experiment team publishes results to ResearchBridge's evidence catalog, and an external agent reads them. Reading from right to left, the agent submits a suggestion to the inbox for the local team to review and acknowledge.</desc>
   <defs>
-    <marker id="arrow" markerWidth="9" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="m1 1 7 4-7 4" fill="none" stroke="#344358" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <marker id="evidence-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8Z" fill="#285782"/>
+    </marker>
+    <marker id="suggestion-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8Z" fill="#2d6451"/>
     </marker>
   </defs>
 
-  <rect x=".5" y=".5" width="899" height="464" rx="6" fill="#f8fafc" stroke="#d5dce5"/>
-  <path d="M1 73.5H899 M24 215.5H876" stroke="#d5dce5"/>
-  <path d="M154 74v367 M450 74v367 M746 74v367" fill="none" stroke="#adb9c8" stroke-dasharray="3 5"/>
+  <rect x=".5" y=".5" width="929" height="324" rx="6" fill="#fafbfc" stroke="#d6dde5"/>
+  <g fill="#fff" stroke="#d6dde5">
+    <rect x="20.5" y="21.5" width="216" height="282" rx="5"/>
+    <rect x="356.5" y="21.5" width="217" height="282" rx="5"/>
+    <rect x="693.5" y="21.5" width="216" height="282" rx="5"/>
+  </g>
+  <path d="M21 94.5h215 m121 0h216 m121 0h215 M21 199.5h215 m458 0h215" fill="none" stroke="#d6dde5"/>
+  <rect x="369" y="108" width="192" height="78" rx="3" fill="#eff5fa"/>
+  <rect x="369" y="213" width="192" height="78" rx="3" fill="#eef5f1"/>
 
-  <g fill="#172435" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
-    <g font-size="20" font-weight="650">
-      <text x="154" y="34">Work environment</text>
-      <text x="450" y="34">ResearchBridge</text>
-      <text x="746" y="34">Analysis agent</text>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" text-anchor="middle" fill="#192635">
+    <g font-size="19" font-weight="700">
+      <text x="128" y="51">Experiment runner</text>
+      <text x="465" y="51">ResearchBridge</text>
+      <text x="802" y="51">Analysis agent</text>
     </g>
-    <g font-size="14" fill="#45566a">
-      <text x="154" y="56">Runs and reviews experiments</text>
-      <text x="450" y="56">MCP tools and SQLite</text>
-      <text x="746" y="56">Uses an MCP client</text>
-    </g>
-    <g text-anchor="start" font-size="14" font-weight="650" fill="#2b604d">
-      <text x="24" y="104">Evidence</text>
-      <text x="24" y="245">Handoff</text>
+    <g font-size="14" fill="#4b5968">
+      <text x="128" y="73">Coding agent or operator</text>
+      <text x="465" y="73">Self-hosted MCP server</text>
+      <text x="802" y="73">External workspace</text>
     </g>
 
-    <g font-size="16">
-      <text x="302" y="113">Publish experiment bundle</text>
-      <text x="598" y="143">Search and read</text>
-      <text x="598" y="173">Records and digests</text>
-      <text x="598" y="251">Submit evidence-linked suggestion</text>
-      <text x="302" y="283">Read inbox</text>
-      <text x="302" y="315">Queued suggestion and digest</text>
-      <text x="302" y="347">Acknowledge message digest</text>
-      <text x="598" y="379">Check receipt</text>
-      <text x="598" y="411" fill="#2b604d" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-weight="650">RECEIVED</text>
+    <g font-size="17" font-weight="650">
+      <text x="128" y="142">Run experiments</text>
+      <text x="465" y="142">Evidence catalog</text>
+      <text x="802" y="142">Analyze results</text>
+      <text x="128" y="247">Review suggestions</text>
+      <text x="465" y="247">Suggestion inbox</text>
+      <text x="802" y="247">Propose next steps</text>
+    </g>
+    <g font-size="14" fill="#4b5968">
+      <text x="128" y="165">Reports and metrics</text>
+      <text x="465" y="165">Searchable records</text>
+      <text x="802" y="165">Compare and cite evidence</text>
+      <text x="128" y="270">Acknowledge receipt</text>
+      <text x="465" y="270">Suggestions and receipts</text>
+      <text x="802" y="270">Link supporting records</text>
+    </g>
+
+    <g font-size="14" font-weight="650">
+      <g fill="#285782">
+        <text x="296" y="140">Publish</text>
+        <text x="634" y="140">Read evidence</text>
+      </g>
+      <g fill="#2d6451">
+        <text x="296" y="245">Read inbox</text>
+        <text x="634" y="245">Submit</text>
+      </g>
     </g>
   </g>
 
-  <g fill="none" stroke="#344358" stroke-width="1.4" marker-end="url(#arrow)">
-    <path d="M154 122H450"/>
-    <path d="M746 152H450"/>
-    <path d="M450 182H746" stroke-dasharray="4 3"/>
-    <path d="M746 260H450"/>
-    <path d="M154 292H450"/>
-    <path d="M450 324H154" stroke-dasharray="4 3"/>
-    <path d="M154 356H450"/>
-    <path d="M746 388H450"/>
-    <path d="M450 420H746" stroke-dasharray="4 3"/>
+  <g fill="none" stroke-width="2">
+    <path d="M237 151H356" stroke="#285782" marker-end="url(#evidence-arrow)"/>
+    <path d="M574 151H693" stroke="#285782" marker-end="url(#evidence-arrow)"/>
+    <path d="M693 256H574" stroke="#2d6451" marker-end="url(#suggestion-arrow)"/>
+    <path d="M356 256H237" stroke="#2d6451" marker-end="url(#suggestion-arrow)"/>
   </g>
 </svg>

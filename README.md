@@ -28,7 +28,7 @@ ResearchBridge is a self-hosted **Model Context Protocol (MCP) server** for team
 
 ## How it works
 
-![ResearchBridge sequence diagram. The work environment publishes bundles. The analysis agent searches and reads records, submits an evidence-linked suggestion, and checks its receipt after the local receiver acknowledges it.](docs/assets/researchbridge-architecture.svg)
+![Experiment evidence flows from the experiment workspace through ResearchBridge to the analysis workspace. Evidence-linked suggestions flow back through an inbox for the local team to review and acknowledge.](docs/assets/researchbridge-architecture.svg)
 
 1. **Publish a bundle.** The operator registers a manifest, metrics and a report. An attestation, when available, records the verifier and binds the artifact hashes. Imported historical notes carry a separate evidence status.
 2. **Read the records over MCP.** An analysis agent starts with the research map, searches for related work and reads the records it needs. An attestation describes how the evidence was checked. The scientific decision describes the outcome under the recorded conditions.
