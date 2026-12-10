@@ -1,33 +1,57 @@
 # ResearchBridge
 
-ResearchBridge lets an incoming agent recover the evidence behind an experiment and hand a grounded suggestion to the next operator. It is a small MCP server backed by SQLite, with a reproducible CPU example and a paired evaluation harness.
+ResearchBridge is a self-hosted MCP server for **searching experiment records, tracing findings back to evidence, and handing off research between AI agents**. It gives an incoming agent a way to check what has already been tried, inspect the conditions behind a result, and send a follow-up that cites the exact records it used.
+
+## What the MCP server does
+
+| Capability | What an agent can do |
+| --- | --- |
+| Find relevant experiments | Browse the research map and search the catalog by text, topic, scientific decision or evidence status. |
+| Verify the evidence | Retrieve an experiment's conditions, metrics, report, attestation and content digest. Historical imports and attested bundles have distinct evidence states. |
+| Hand off a suggestion | Submit a suggestion with experiment IDs and digests. A local execution agent or operator can retrieve it and acknowledge the exact message. |
+
+ResearchBridge stores experiment evidence and the handoff inbox in SQLite. A passing attestation and a scientific decision record different facts. For example, an attested experiment can return a valid `NO_GO` result. A handoff receipt records either `QUEUED` or `RECEIVED`; experiment authorization stays with the execution workflow.
 
 ```mermaid
 flowchart LR
-    A[Local experiment] -->|register a bundle| B[Evidence catalog]
-    B -->|query and verify| C[MCP client]
-    C -->|suggestion with evidence digests| D[Durable inbox]
-    D -->|local pull and exact-digest acknowledgment| E[Operator or execution agent]
+    A[Experiment producer] -->|publish an evidence bundle| B[ResearchBridge MCP server]
+    C[Analysis agent] -->|search and retrieve| B
+    C -->|submit a suggestion with evidence digests| D[Durable inbox]
+    B --- D
+    D -->|pull and acknowledge| E[Local execution agent]
     D -->|receipt| C
 ```
 
-The demo follows a real CPU experiment with generated inputs. It compares FIFO and LRU caching on three traces, checks output equality and counts feature evaluations with a second implementation. A deliberately unverified historical record exposes a common research handoff error: applying a promising old note to a different measured condition.
+## Use with your own experiments
 
-## Run the demo
-
-Requires Python 3.10 or later. The HTTP client example also needs Node.js 20 or later.
+Requires Python 3.10 or later.
 
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -e '.[test]'
+python -m pip install -e .
+researchbridge publish path/to/experiment-bundle
+researchbridge stdio
+```
+
+- **Register evidence.** A bundle contains a manifest, metrics and a report. Add an attestation with artifact hashes to publish a checked result. Legacy records can be imported with `--historical`. [Bundle format](docs/bundles.md)
+- **Connect a reader.** Launch `researchbridge stdio` from your MCP client for local read-only discovery, or use the authenticated Streamable HTTP endpoint at `http://127.0.0.1:8484/mcp`. Use `--db PATH` before the subcommand to select a different local catalog.
+- **Enable handoff when needed.** Give the HTTP analysis client a dedicated sender credential. The local receiver uses `researchbridge inbox` and `researchbridge ack`, or connects over stdio with `--receiver` to pull and acknowledge suggestions over MCP. [Security model](SECURITY.md)
+
+The repository verifies interoperability with the official Python MCP SDK over stdio and an independent Node.js client over Streamable HTTP. A remote native client can reach the loopback endpoint through an authorized SSH port forward. [MCP transport specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
+
+## Try the CPU demo
+
+The demo registers 12 reproducible CPU experiment bundles and one intentionally unverified historical note. It uses generated inputs and runs without a GPU.
+
+```bash
 researchbridge init-demo
 python examples/python_stdio.py
 ```
 
-The demo registers 12 attested run bundles and one historical note. The Python MCP client finds `cyclic-lru-8`, which has a passing attestation and a scientific decision of `NO_GO`. Its workload uses nine keys in order, and a capacity of eight produces no hits. The cost is feature evaluations and the output hash is checked against the uncached baseline.
+The read example retrieves `cyclic-lru-8`, an attested `NO_GO` record. Its measured feature counts, evidence status and scientific decision show what a client can recover from the catalog.
 
-In a local shell, generate temporary credentials and start the HTTP server:
+To try handoff over Streamable HTTP, generate temporary credentials and start the server. The Node example requires Node.js 20 or later.
 
 ```bash
 export RESEARCHBRIDGE_READ_TOKEN="$(python -c 'import secrets; print(secrets.token_hex(32))')"
@@ -36,7 +60,7 @@ researchbridge serve &
 bridge_pid=$!
 ```
 
-Once the server has started, run the independent Node HTTP client from that shell:
+Once the server is ready, run these commands in the same shell:
 
 ```bash
 node examples/http_client.mjs
@@ -44,27 +68,18 @@ node examples/http_client.mjs http://127.0.0.1:8484/mcp sender
 researchbridge inbox
 ```
 
-The sender example prints a `QUEUED` receipt for `demo-next-step`. As the local receiver, inspect its contents and run `researchbridge ack demo-next-step <receipt-digest>`. Calling the sender example again with the same request ID and contents returns `RECEIVED`. This records the receiver's acknowledgment of the exact message. Experiments still require their own approval and execution path. Stop the demo with `kill "$bridge_pid"`.
+The sender prints a `QUEUED` receipt for `demo-next-step`. Acknowledge it with `researchbridge ack demo-next-step <receipt-digest>`. Running the sender again with the same message returns `RECEIVED`. Stop the example server with `kill "$bridge_pid"`.
 
-A local execution agent can also connect over stdio with the explicit `--receiver` flag. This lets it pull pending suggestions and acknowledge the exact digest over MCP.
+## Evaluation
 
-For your own bundle, use `researchbridge publish PATH`. [Bundle format](docs/bundles.md)
-
-## Connect a client
-
-The stdio server command is `researchbridge --db PATH stdio`. It offers local read-only discovery. The HTTP endpoint is `http://127.0.0.1:8484/mcp` and accepts the read or sender bearer in the Authorization header. For access from another machine, an existing authorized SSH connection can forward the loopback port. Keep the file with client credentials outside source control. [Security model](SECURITY.md) · [MCP transport specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
-
-The repository checks interoperability with an official Python SDK stdio client and an independent Node Streamable HTTP client. A provider-specific client needs its own configuration and integration check.
-
-## Evaluate a handoff
-
-The benchmark has 12 cases covering numeric claims, scientific decisions, evidence status, scope, prior experiments and matched comparisons. Both arms use the same source corpus. The files arm can list and read raw bundle files. The bridge arm uses the same read handlers as the MCP tools. Exact answers and evidence IDs are scored separately, with a combined grounded-success score. [Evaluation instructions](docs/evaluation.md)
+On a 12-question public Demo, we compared the same model reading raw files with the model using ResearchBridge to query the same evidence. ResearchBridge answered **7/12** tasks with exact citations, versus **1/12** with the file interface, and used **22.6% fewer reported tokens**. This run measures evidence retrieval and answering on the Demo corpus. [Setup, scoring and measured results](docs/evaluation.md)
 
 ## Verify a release candidate
 
 ```bash
+python -m pip install -e '.[test]'
 python -m pytest -q
 python scripts/check_public_tree.py
 ```
 
-Run `python scripts/check_public_tree.py --staged` after staging to inspect the exact index contents. Review the diff before publishing. Demo state, generated outputs and local credentials belong outside the submitted tree.
+Use `python scripts/check_public_tree.py --staged` to scan the exact index contents. Generated state, model run outputs and local credentials belong outside the submitted tree.
