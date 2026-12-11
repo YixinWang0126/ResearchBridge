@@ -1,70 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="930" height="325" viewBox="0 0 930 325" role="img" aria-labelledby="title desc">
-  <title id="title">How two workspaces collaborate through ResearchBridge</title>
-  <desc id="desc">Reading from left to right, an experiment team publishes results to ResearchBridge's evidence catalog, and an external agent reads them. Reading from right to left, the agent submits a suggestion to the inbox for the local team to review and acknowledge.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="354" viewBox="0 0 930 354" role="img" aria-labelledby="title desc">
+  <title id="title">ResearchBridge connects experiment work and external analysis</title>
+  <desc id="desc">The upper blue arc carries experiment evidence from the local workspace through a searchable catalog to the analysis agent. The lower green arc carries evidence-linked suggestions back through the inbox for local review and acknowledgment.</desc>
   <defs>
-    <marker id="evidence-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 8 4 0 8Z" fill="#285782"/>
+    <marker id="evidence-tip" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 8 5 1 9" fill="none" stroke="#285b90" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
-    <marker id="suggestion-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 8 4 0 8Z" fill="#2d6451"/>
+    <marker id="suggestion-tip" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 8 5 1 9" fill="none" stroke="#2f6956" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
 
-  <rect x=".5" y=".5" width="929" height="324" rx="6" fill="#fafbfc" stroke="#d6dde5"/>
-  <g fill="#fff" stroke="#d6dde5">
-    <rect x="20.5" y="21.5" width="216" height="282" rx="5"/>
-    <rect x="356.5" y="21.5" width="217" height="282" rx="5"/>
-    <rect x="693.5" y="21.5" width="216" height="282" rx="5"/>
+  <rect width="930" height="354" rx="22" fill="#f8f7f2"/>
+
+  <g fill="none" stroke-width="1.8" stroke-linecap="round">
+    <path d="M151 130C183 69 272 70 348 70H582C658 70 747 69 779 130" stroke="#285b90" marker-end="url(#evidence-tip)"/>
+    <path d="M779 240C736 286 652 285 582 285H348C278 285 194 286 151 240" stroke="#2f6956" marker-end="url(#suggestion-tip)"/>
   </g>
-  <path d="M21 94.5h215 m121 0h216 m121 0h215 M21 199.5h215 m458 0h215" fill="none" stroke="#d6dde5"/>
-  <rect x="369" y="108" width="192" height="78" rx="3" fill="#eff5fa"/>
-  <rect x="369" y="213" width="192" height="78" rx="3" fill="#eef5f1"/>
+  <circle cx="151" cy="130" r="3.2" fill="#285b90"/>
+  <circle cx="779" cy="240" r="3.2" fill="#2f6956"/>
 
-  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" text-anchor="middle" fill="#192635">
-    <g font-size="19" font-weight="700">
-      <text x="128" y="51">Experiment runner</text>
-      <text x="465" y="51">ResearchBridge</text>
-      <text x="802" y="51">Analysis agent</text>
-    </g>
-    <g font-size="14" fill="#4b5968">
-      <text x="128" y="73">Coding agent or operator</text>
-      <text x="465" y="73">Self-hosted MCP server</text>
-      <text x="802" y="73">External workspace</text>
-    </g>
-
-    <g font-size="17" font-weight="650">
-      <text x="128" y="142">Run experiments</text>
-      <text x="465" y="142">Evidence catalog</text>
-      <text x="802" y="142">Analyze results</text>
-      <text x="128" y="247">Review suggestions</text>
-      <text x="465" y="247">Suggestion inbox</text>
-      <text x="802" y="247">Propose next steps</text>
-    </g>
-    <g font-size="14" fill="#4b5968">
-      <text x="128" y="165">Reports and metrics</text>
-      <text x="465" y="165">Searchable records</text>
-      <text x="802" y="165">Compare and cite evidence</text>
-      <text x="128" y="270">Acknowledge receipt</text>
-      <text x="465" y="270">Suggestions and receipts</text>
-      <text x="802" y="270">Link supporting records</text>
-    </g>
-
-    <g font-size="14" font-weight="650">
-      <g fill="#285782">
-        <text x="296" y="140">Publish</text>
-        <text x="634" y="140">Read evidence</text>
-      </g>
-      <g fill="#2d6451">
-        <text x="296" y="245">Read inbox</text>
-        <text x="634" y="245">Submit</text>
-      </g>
-    </g>
+  <g fill="#f8f7f2" stroke-width="1.8">
+    <circle cx="465" cy="70" r="4" stroke="#285b90"/>
+    <circle cx="465" cy="285" r="4" stroke="#2f6956"/>
   </g>
 
-  <g fill="none" stroke-width="2">
-    <path d="M237 151H356" stroke="#285782" marker-end="url(#evidence-arrow)"/>
-    <path d="M574 151H693" stroke="#285782" marker-end="url(#evidence-arrow)"/>
-    <path d="M693 256H574" stroke="#2d6451" marker-end="url(#suggestion-arrow)"/>
-    <path d="M356 256H237" stroke="#2d6451" marker-end="url(#suggestion-arrow)"/>
+  <g fill="none" stroke="#283e40" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="136" y="148" width="30" height="22" rx="4"/>
+    <path d="m142 154 4 4-4 4m8 0h7"/>
+    <circle cx="776" cy="157" r="8"/>
+    <path d="m782 163 7 7"/>
+  </g>
+
+  <g text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <g font-size="18" font-weight="650">
+      <text x="465" y="50" fill="#285b90">Experiment evidence</text>
+      <text x="465" y="316" fill="#2f6956">Evidence-linked suggestions</text>
+    </g>
+    <g font-size="15" fill="#4b5758">
+      <text x="465" y="106">Searchable catalog</text>
+      <text x="465" y="255">Suggestion inbox and receipts</text>
+      <text x="151" y="215">Runs experiments, reviews feedback</text>
+      <text x="465" y="197">Self-hosted MCP server</text>
+      <text x="779" y="215">Reads evidence, suggests next steps</text>
+    </g>
+    <g fill="#243537" font-size="20" font-weight="680">
+      <text x="151" y="193">Experiment runner</text>
+      <text x="779" y="193">External analysis agent</text>
+    </g>
+    <text x="465" y="174" fill="#243537" font-family="Georgia, DejaVu Serif, serif" font-size="32">ResearchBridge</text>
   </g>
 </svg>
