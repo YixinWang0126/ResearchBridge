@@ -76,3 +76,7 @@ python scripts/check_public_tree.py
 ```
 
 The tests cover both MCP transports, evidence integrity, authorization and handoff receipts. To check the files selected for publication, run `python scripts/check_public_tree.py --staged`. Keep local credentials, runtime databases and model run outputs outside the release tree.
+
+## License
+
+ResearchBridge is released under the [MIT License](LICENSE).
