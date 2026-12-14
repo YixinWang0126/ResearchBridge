@@ -7,6 +7,7 @@
   <a href="#when-to-use-it">Use cases</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#getting-started">Getting started</a> ·
+  <a href="#connect-chatgpt-through-openai-secure-mcp-tunnel">ChatGPT Tunnel</a> ·
   <a href="#measured-example">Measured example</a>
 </p>
 
@@ -50,6 +51,39 @@ researchbridge publish path/to/experiment-bundle
 Configure your local MCP client to launch `researchbridge stdio` from the project directory. Use `researchbridge --db PATH stdio` to select a specific catalog. For handoff, the local receiver can read and acknowledge messages with the CLI or connect over MCP using `stdio --receiver`.
 
 See the [experiment bundle format](docs/bundles.md) to register your own records.
+
+### Connect ChatGPT through OpenAI Secure MCP Tunnel
+
+This example lets ChatGPT read the public demo catalog from your machine without opening an inbound port. It uses ResearchBridge's read-only stdio mode. Your target ChatGPT workspace must allow custom MCP servers.
+
+1. **Set up the tunnel.** In [OpenAI Platform Tunnels](https://platform.openai.com/settings/organization/tunnels), create a tunnel and associate it with the ChatGPT workspace that will use it. Install the [official `tunnel-client`](https://github.com/openai/tunnel-client/releases/latest) on the ResearchBridge host. Create a [restricted runtime API key](https://platform.openai.com/settings/organization/api-keys) with **Tunnels Read + Use**. Creating a tunnel requires **Tunnels Read + Manage**, and attaching it in ChatGPT requires **Tunnels Read + Use**. [OpenAI setup guide](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
+2. **Load the demo and start the client.** After installing ResearchBridge above, run this from the checkout in Bash. Enter the tunnel ID and key when prompted. The runtime key stays in your terminal environment. The client starts the MCP process itself.
+
+   ```bash
+   rb_root="$(pwd -P)"
+   rb_db="$rb_root/.researchbridge/tunnel-demo.sqlite"
+   "$rb_root/.venv/bin/researchbridge" --db "$rb_db" init-demo
+
+   read -rp 'Tunnel ID: ' rb_tunnel_id
+   read -rsp 'Tunnel runtime API key: ' CONTROL_PLANE_API_KEY
+   printf '\n'
+   export CONTROL_PLANE_API_KEY
+
+   tunnel-client init \
+     --sample sample_mcp_stdio_local \
+     --profile researchbridge-demo \
+     --tunnel-id "$rb_tunnel_id" \
+     --mcp-command "\"$rb_root/.venv/bin/researchbridge\" --db \"$rb_db\" stdio"
+   tunnel-client doctor --profile researchbridge-demo --explain
+   tunnel-client run --profile researchbridge-demo
+   ```
+
+3. **Connect in ChatGPT.** Leave the client running. In [ChatGPT Plugins](https://chatgpt.com/#settings/Connectors), choose **Add custom MCP server**. Name it `ResearchBridge Demo`, set **Connection** to **Tunnel**, and select or paste the same tunnel ID. Choose **No authentication** for this stdio server and select **Create as a plugin**. This setting applies to the MCP server. The tunnel still uses the runtime key and workspace permissions. [ChatGPT setup guide](https://developers.openai.com/api/docs/guides/custom-mcp-server)
+4. **Try a lookup.** Install and select the plugin in a conversation, then ask:
+
+   > Use ResearchBridge Demo to read experiment `cyclic-lru-8`. Report its decision and evidence status, and cite the experiment ID.
+
+   The `read_experiment` tool should return `NO_GO` and `ATTESTED`. If the tunnel is missing from the picker, check its workspace association and your tunnel permissions. To try sending and acknowledging a suggestion, use the [authenticated HTTP walkthrough](docs/demo.md#send-and-acknowledge-a-handoff).
 
 ## Measured example
 
