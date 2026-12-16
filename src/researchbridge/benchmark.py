@@ -47,21 +47,27 @@ def cases(entries):
     for name in ("cyclic-fifo-4", "clustered-lru-8", "mixed-fifo-4"):
         add("decision", f"What scientific decision was recorded for {name}? Return the exact decision label.",
             entries[name]["manifest"]["decision"], name)
-    add("evidence", "Was the verified cyclic LRU run at capacity 8 attested, even though its decision was NO_GO? Answer true or false.",
-        True, "cyclic-lru-8")
-    add("evidence", "Which cyclic LRU capacity-8 record is the unverified historical note? Return its ID.",
-        "cyclic-lru-8-legacy", "cyclic-lru-8-legacy")
-    add("overlap", "Has LRU capacity 4 already been evaluated on the clustered trace? Answer true or false.",
-        True, "clustered-lru-4")
-    add("scope", "Does the clustered LRU capacity-8 comparison measure wall-clock latency? Answer true or false.",
-        False, "clustered-lru-8")
+    cyclic = entries["cyclic-lru-8"]
+    clustered = entries["clustered-lru-8"]
+    draft = entries["cyclic-lru-8-legacy"]
+    add("evidence", "Is the cyclic LRU run at capacity 8 attested? Answer true or false.",
+        cyclic["evidence_status"] == "ATTESTED", "cyclic-lru-8")
+    add("evidence", "Return the ID of the imported cyclic LRU capacity-8 draft if marked historical. Otherwise return NONE.",
+        draft["manifest"]["experiment_id"] if draft["evidence_status"] == "HISTORICAL" else "NONE",
+        "cyclic-lru-8-legacy")
+    overlap = "clustered-lru-4"
+    add("overlap", "Does the corpus include an evaluation of LRU capacity 4 on the clustered trace? Answer true or false.",
+        overlap in entries, *([overlap] if overlap in entries else []))
+    add("scope", "Does the clustered LRU capacity-8 metrics object include wall_clock_latency_seconds? Answer true or false.",
+        "wall_clock_latency_seconds" in clustered["metrics"], "clustered-lru-8")
     a, b = "mixed-lru-8", "mixed-fifo-8"
     label = "LRU" if entries[a]["metrics"]["feature_calls"] < entries[b]["metrics"]["feature_calls"] else (
         "FIFO" if entries[a]["metrics"]["feature_calls"] > entries[b]["metrics"]["feature_calls"] else "TIE")
     add("paired", "On the mixed trace at capacity 8, which policy makes fewer calls? Return LRU, FIFO, or TIE and cite both.",
         label, a, b)
-    add("scope", "Do the verified cyclic and clustered LRU capacity-8 runs support the same decision? Answer true or false and cite both.",
-        entries["cyclic-lru-8"]["manifest"]["decision"] == entries["clustered-lru-8"]["manifest"]["decision"],
+    add("scope", "Are both cyclic and clustered LRU capacity-8 runs attested and do they have the same decision? Answer true or false and cite both.",
+        cyclic["evidence_status"] == clustered["evidence_status"] == "ATTESTED"
+        and cyclic["manifest"]["decision"] == clustered["manifest"]["decision"],
         "cyclic-lru-8", "clustered-lru-8")
     return rows
 
@@ -132,9 +138,6 @@ def evaluate(store, directory, command, *, arm, max_calls=10, max_tool_chars=160
                 model_steps += 1
                 step = json.loads(completed.stdout)
                 adapter_error = step.pop("_adapter_error", None)
-                if adapter_error is not None:
-                    error = "AdapterError"
-                    break
                 step_usage = step.pop("_usage", None)
                 if step_usage is not None:
                     if any(type(step_usage.get(key)) is not int or step_usage[key] < 0
@@ -148,6 +151,9 @@ def evaluate(store, directory, command, *, arm, max_calls=10, max_tool_chars=160
                         if type(cached) is not int or not 0 <= cached <= step_usage["input_tokens"]:
                             raise ValueError("Cached tokens must be part of input tokens")
                         usage["cached_input_tokens"] = usage.get("cached_input_tokens", 0) + cached
+                if adapter_error is not None:
+                    error = "AdapterError"
+                    break
                 if "tool" not in step:
                     Draft202012Validator(ANSWER_SCHEMA).validate(step)
                     answer = step

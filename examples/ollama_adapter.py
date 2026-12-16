@@ -26,9 +26,16 @@ def main():
                       headers={"Content-Type": "application/json"})
     with build_opener(ProxyHandler({})).open(request, timeout=90) as response:
         result = json.load(response)
-    step = json.loads(result["message"]["content"])
-    step["_usage"] = {"input_tokens": result.get("prompt_eval_count", 0),
-                      "output_tokens": result.get("eval_count", 0)}
+    usage = {"input_tokens": result.get("prompt_eval_count"),
+             "output_tokens": result.get("eval_count")}
+    try:
+        step = json.loads(result["message"]["content"])
+        if not isinstance(step, dict):
+            raise ValueError("Expected a JSON object")
+    except (ValueError, KeyError, TypeError) as exc:
+        step = {"_adapter_error": type(exc).__name__}
+    if all(type(value) is int and value >= 0 for value in usage.values()):
+        step["_usage"] = usage
     print(json.dumps(step))
 
 

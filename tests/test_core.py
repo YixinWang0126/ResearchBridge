@@ -1,10 +1,11 @@
 import sys
 
 import pytest
+from jsonschema import ValidationError
 
 from researchbridge import benchmark
 from researchbridge.demo import generate
-from researchbridge.evidence import parse_bundle
+from researchbridge.evidence import digest, encode, parse_bundle
 from researchbridge.store import Store
 
 
@@ -99,3 +100,78 @@ print(json.dumps(output))
     assert benchmark.score(tasks, gold[1:])["grounded_success"] == 11 / 12
     with pytest.raises(ValueError, match="outside"):
         benchmark.file_view(directory, entries)["read_file"]("../private")
+
+
+
+def test_search_includes_metrics_in_new_and_migrated_catalogs(demo):
+    _, entries, store = demo
+    custom = entries["cyclic-lru-8-legacy"]
+    custom = {
+        **custom,
+        "manifest": {**custom["manifest"], "experiment_id": "custom-metrics"},
+        "metrics": {"Throughput": {"unit": "München", "value": 1735}},
+    }
+    published = store.publish(custom)
+
+    def verify(catalog):
+        hits = catalog.search(query="feature_calls", evidence_status="ATTESTED", limit=25)
+        assert len(hits["items"]) == 12
+        result, = catalog.search(query="THROUGHPUT MÜNCHEN 1735")["items"]
+        assert result["experiment_id"] == "custom-metrics"
+        assert catalog.read("custom-metrics")["digest"] == published["digest"]
+
+    verify(store)
+    with store.connection() as db:
+        db.execute("UPDATE evidence SET searchable = 'previous index without metrics'")
+        db.execute("PRAGMA user_version = 0")
+    verify(Store(store.path))
+
+
+def test_answer_key_uses_the_loaded_corpus_evidence(demo):
+    directory, entries, _ = demo
+    assert benchmark.cases(entries)[6]["expected"]["answer"] is True
+    (directory / "cyclic-lru-8" / "audit.json").unlink()
+    entries = benchmark.corpus(directory)
+    assert entries["cyclic-lru-8"]["evidence_status"] == "HISTORICAL"
+
+    entries["clustered-lru-8"]["metrics"]["wall_clock_latency_seconds"] = 0.5
+    entries["clustered-lru-8"]["manifest"]["decision"] = entries["cyclic-lru-8"]["manifest"]["decision"]
+    tasks = {t["case_id"]: t["expected"] for t in benchmark.cases(entries)}
+    assert tasks["case-07"]["answer"] is False
+    assert tasks["case-10"]["answer"] is True
+    assert tasks["case-12"]["answer"] is False
+
+
+def test_manifest_rejects_trailing_newline_but_legacy_record_remains_readable(demo, tmp_path):
+    _, entries, store = demo
+    original = entries["cyclic-lru-8-legacy"]
+    identifier = "legacy-newline\n"
+    manifest = {**original["manifest"], "experiment_id": identifier}
+    bundle_dir = tmp_path / "invalid-bundle"
+    bundle_dir.mkdir()
+    (bundle_dir / "manifest.json").write_text(encode(manifest), encoding="utf-8")
+    (bundle_dir / "metrics.json").write_text(encode(original["metrics"]), encoding="utf-8")
+    (bundle_dir / "report.md").write_text(original["report"], encoding="utf-8")
+    with pytest.raises(ValidationError):
+        parse_bundle(bundle_dir, historical=True)
+
+    bundle = {**original, "manifest": manifest}
+    with pytest.raises(ValueError, match="lowercase ID"):
+        store.publish(bundle)
+    body = encode(bundle)
+    checksum = digest(body.encode())
+    with store.connection() as db:
+        db.execute("INSERT INTO evidence VALUES (?,?,?,?,?,?,?,?)", (
+            identifier, manifest["topic"], manifest["decision"], "HISTORICAL", manifest["title"], "", body, checksum,
+        ))
+    assert store.read(identifier)["digest"] == checksum
+
+
+def test_evaluation_keeps_usage_on_failed_adapter_steps(demo):
+    directory, entries, store = demo
+    usage = {"input_tokens": 120, "cached_input_tokens": 100, "output_tokens": 17}
+    command = [sys.executable, "-c", f"print({encode({'_adapter_error': 'JSONDecodeError', '_usage': usage})!r})"]
+    output, = benchmark.evaluate(store, directory, command, arm="bridge", case_ids=("case-01",))
+    assert output["error"] == "AdapterError" and output["response"] is None
+    assert output["model_usage"] == usage
+    assert benchmark.score(benchmark.cases(entries), [output])["model_usage"] == usage

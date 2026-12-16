@@ -124,7 +124,28 @@ def test_local_agent_receives_and_acknowledges_exact_message(tmp_path):
                     "request_id": item["request_id"], "checksum": item["digest"],
                 })
                 assert acknowledged.structured_content["status"] == "RECEIVED"
+                assert store.inbox() == []
+
+                receipts = [store.submit(f"queued-{i:02d}", "Pending suggestion", [reference]) for i in range(64)]
+                with store.connection() as db:
+                    db.execute("UPDATE handoffs SET created_at = 1 WHERE received_at IS NULL")
+
+                async def page(**args):
+                    result = await session.call_tool("read_pending_handoffs", {"limit": 25, **args})
+                    assert not result.is_error
+                    return result.structured_content
+
+                first = await page()
+                assert len(first["items"]) == 25
+                anchor = first["items"][-1]
+                assert first["next_after"] == anchor["request_id"]
+                store.acknowledge(anchor["request_id"], anchor["digest"])
+                second = await page(after=first["next_after"])
+                third = await page(after=second["next_after"])
+                assert len(second["items"]) == 25 and len(third["items"]) == 14
+                assert third["next_after"] is None
+                ids = [row["request_id"] for part in (first, second, third) for row in part["items"]]
+                assert ids == [row["request_id"] for row in receipts]
 
     asyncio.run(receive())
-    assert store.inbox() == []
     assert store.receipt("local-receipt")["status"] == "RECEIVED"

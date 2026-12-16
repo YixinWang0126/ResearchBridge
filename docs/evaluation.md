@@ -19,7 +19,7 @@ Each run creates a fresh benchmark catalog from the specified corpus. It exclude
 
 ## Run a different model
 
-The benchmark calls an operator-selected local program once per step. It sends one JSON document on stdin with a system instruction, transcript, available tools, remaining call budget and the output schema. The adapter returns one JSON object with a tool name and arguments or a final answer and citations. It may include `_usage` with nonnegative `input_tokens` and `output_tokens`. The harness applies the same limits, stores per-case output, and scores answers and citations against the held key.
+The benchmark calls an operator-selected local program once per step. It sends one JSON document on stdin with a system instruction, transcript, available tools, remaining call budget and the output schema. The adapter returns one JSON object with a tool name and arguments or a final answer and citations. It may include `_usage` with nonnegative `input_tokens` and `output_tokens`. If parsing the model response fails, return `_adapter_error` with any available `_usage`. The step counts as a failure and the reported tokens still count toward the run. The harness applies the same limits, stores per-case output, and scores answers and citations against the held key.
 
 Keep adapters under operator control. Do not feed them gold answers, unrelated directories or private runtime credentials. The checked-in tests exercise both arms with a deterministic process fixture. The project publishes no model quality comparison without an actual model run.
 
@@ -38,6 +38,8 @@ researchbridge bench-score .researchbridge/codex-bridge.jsonl
 Add `--case case-01` before the adapter command to test one case. The full comparison requires the output of all 12 cases per arm. Input tokens already include cached input tokens. Per-case elapsed time includes each Codex invocation's overhead. Keep CLI authentication and raw run outputs out of the release tree.
 
 ## Recorded public demo run
+
+These figures describe the benchmark shipped in commit `281668d`. The current benchmark derives its evidence answers from the loaded corpus and phrases the affected questions accordingly.
 
 We ran all 12 cases in both arms using GPT-6 Luna through the subscription-signed-in Codex CLI at low reasoning effort and Standard speed. The two arms shared the same generated corpus, adapter, ten-tool-call cap and 16,000-character tool-output budget. The files arm ran first on odd-numbered cases and the bridge arm ran first on even-numbered cases. The scored run retained one result per case and arm.
 

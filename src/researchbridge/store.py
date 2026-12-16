@@ -9,6 +9,14 @@ import time
 from .evidence import check_id, digest, encode
 
 
+def searchable_text(bundle):
+    manifest = bundle["manifest"]
+    metrics = json.dumps(bundle["metrics"], ensure_ascii=False, sort_keys=True)
+    parts = [manifest["title"], manifest["hypothesis"], manifest["conditions"],
+             manifest["cost_basis"], bundle["report"], metrics]
+    return "\n".join(parts).casefold()
+
+
 class Store:
     def __init__(self, path: Path):
         self.path = Path(path)
@@ -34,6 +42,14 @@ class Store:
                     event TEXT NOT NULL, occurred_at REAL NOT NULL
                 );
             """)
+            if db.execute("PRAGMA user_version").fetchone()[0] == 0:
+                db.execute("BEGIN IMMEDIATE")
+                if db.execute("PRAGMA user_version").fetchone()[0] == 0:
+                    db.executemany("UPDATE evidence SET searchable=? WHERE id=?", (
+                        (searchable_text(json.loads(row["body"])), row["id"])
+                        for row in db.execute("SELECT id, body FROM evidence")
+                    ))
+                    db.execute("PRAGMA user_version = 1")
 
     @contextmanager
     def connection(self):
@@ -47,9 +63,9 @@ class Store:
 
     def publish(self, bundle):
         manifest = bundle["manifest"]
+        check_id(manifest["experiment_id"])
         body = encode(bundle)
         checksum = digest(body.encode())
-        search_text = "\n".join([manifest["title"], manifest["hypothesis"], manifest["conditions"], bundle["report"]])
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT digest FROM evidence WHERE id=?", (manifest["experiment_id"],)).fetchone()
@@ -58,13 +74,13 @@ class Store:
             if row is None:
                 db.execute("INSERT INTO evidence VALUES (?,?,?,?,?,?,?,?)", (
                     manifest["experiment_id"], manifest["topic"], manifest["decision"],
-                    bundle["evidence_status"], manifest["title"], search_text.casefold(), body, checksum,
+                    bundle["evidence_status"], manifest["title"], searchable_text(bundle), body, checksum,
                 ))
         return {"experiment_id": manifest["experiment_id"], "digest": checksum,
                 "evidence_status": bundle["evidence_status"]}
 
     def read(self, experiment_id):
-        check_id(experiment_id)
+        check_id(experiment_id, existing=True)
         with self.connection() as db:
             row = db.execute("SELECT body,digest FROM evidence WHERE id=?", (experiment_id,)).fetchone()
         if not row:
@@ -145,10 +161,23 @@ class Store:
         return self._receipt(row)
 
     def inbox(self, limit=10):
+        return self.inbox_page(limit)["items"]
+
+    def inbox_page(self, limit=10, after=None):
         with self.connection() as db:
-            rows = db.execute("SELECT * FROM handoffs WHERE received_at IS NULL ORDER BY created_at,id LIMIT ?",
-                              (limit,)).fetchall()
-        return [{**self._receipt(row), **json.loads(row["body"])} for row in rows]
+            after_time = None
+            if after is not None:
+                anchor = db.execute("SELECT created_at FROM handoffs WHERE id=?", (after,)).fetchone()
+                if anchor is None:
+                    raise ValueError("Unknown inbox cursor")
+                after_time = anchor["created_at"]
+            rows = db.execute("""
+                SELECT * FROM handoffs WHERE received_at IS NULL
+                    AND (? IS NULL OR (created_at, id) > (?, ?))
+                ORDER BY created_at, id LIMIT ?
+                """, (after, after_time, after, limit + 1)).fetchall()
+        items = [{**self._receipt(row), **json.loads(row["body"])} for row in rows[:limit]]
+        return {"items": items, "next_after": items[-1]["request_id"] if items and len(rows) > limit else None}
 
     def acknowledge(self, request_id, checksum):
         check_id(request_id)

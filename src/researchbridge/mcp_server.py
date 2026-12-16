@@ -12,11 +12,12 @@ from mcp.server.stdio import stdio_server
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.responses import JSONResponse
 
-from .evidence import DECISIONS, ID_PATTERN, encode
+from .evidence import DECISIONS, ID_PATTERN, STORED_ID_PATTERN, encode
 
 
 ROLE = ContextVar("researchbridge_role", default=None)
 ID = {"type": "string", "pattern": ID_PATTERN}
+STORED_ID = {"type": "string", "pattern": STORED_ID_PATTERN}
 DIGEST = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
 
 
@@ -27,20 +28,20 @@ def schema(properties, required=()):
 TOOLS = {
     "read_research_map": ("List topics and evidence counts by status and decision.", schema({})),
     "search_experiments": (
-        "Search IDs, titles and evidence text. Filter by topic, decision and evidence status. "
+        "Search experiment IDs, reports, manifest text and metrics. Filter by topic, decision and evidence status. "
         "Continue with next_after and the same filters.",
         schema({
             "query": {"type": "string", "maxLength": 200},
-            "topic": ID,
+            "topic": STORED_ID,
             "decision": {"enum": list(DECISIONS)},
             "evidence_status": {"enum": ["ATTESTED", "HISTORICAL"]},
             "limit": {"type": "integer", "minimum": 1, "maximum": 25},
-            "after": ID,
+            "after": STORED_ID,
         }),
     ),
     "read_experiment": (
         "Return the manifest, conditions, report, metrics, audit and digest for one exact experiment ID.",
-        schema({"experiment_id": ID}, ("experiment_id",)),
+        schema({"experiment_id": STORED_ID}, ("experiment_id",)),
     ),
     "submit_handoff": (
         "Queue a suggestion with the experiment IDs and exact digests read from the catalog. "
@@ -49,7 +50,7 @@ TOOLS = {
             "request_id": ID,
             "message": {"type": "string", "minLength": 1, "maxLength": 4000},
             "references": {"type": "array", "minItems": 1, "maxItems": 8,
-                           "items": schema({"experiment_id": ID, "digest": DIGEST}, ("experiment_id", "digest"))},
+                           "items": schema({"experiment_id": STORED_ID, "digest": DIGEST}, ("experiment_id", "digest"))},
         }, ("request_id", "message", "references")),
     ),
     "read_handoff_receipt": (
@@ -57,8 +58,9 @@ TOOLS = {
         schema({"request_id": ID}, ("request_id",)),
     ),
     "read_pending_handoffs": (
-        "Read unacknowledged suggestions and their evidence references as the local receiver.",
-        schema({"limit": {"type": "integer", "minimum": 1, "maximum": 25}}),
+        "Read unacknowledged suggestions and their evidence references as the local receiver. "
+        "Pass next_after as after to continue.",
+        schema({"limit": {"type": "integer", "minimum": 1, "maximum": 25}, "after": ID}),
     ),
     "acknowledge_handoff": (
         "Acknowledge receipt of an exact suggestion digest. Execution has its own authorization.",
@@ -83,7 +85,7 @@ def build_server(store):
         "read_experiment": store.read,
         "submit_handoff": store.submit,
         "read_handoff_receipt": store.receipt,
-        "read_pending_handoffs": lambda limit=10: {"items": store.inbox(limit)},
+        "read_pending_handoffs": store.inbox_page,
         "acknowledge_handoff": store.acknowledge,
     }
 

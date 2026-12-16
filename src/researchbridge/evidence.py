@@ -8,7 +8,9 @@ import re
 from jsonschema import Draft202012Validator
 
 MAX_FILE = 256 * 1024
-ID_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,63}$"
+ID_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,63}(?![\s\S])"
+# Earlier importers accepted one trailing newline. Preserve exact lookups for those stored IDs.
+STORED_ID_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,63}\n?(?![\s\S])"
 FILES = ("manifest.json", "metrics.json", "report.md")
 DECISIONS = ("GO", "NO_GO", "INCONCLUSIVE")
 MANIFEST = {
@@ -32,8 +34,9 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def check_id(value):
-    if not isinstance(value, str) or not re.fullmatch(ID_PATTERN, value):
+def check_id(value, *, existing=False):
+    pattern = STORED_ID_PATTERN if existing else ID_PATTERN
+    if not isinstance(value, str) or not re.fullmatch(pattern, value):
         raise ValueError("Expected a lowercase ID of at most 64 characters")
     return value
 

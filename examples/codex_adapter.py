@@ -101,18 +101,28 @@ def model_step(envelope, env, model, effort):
                                 capture_output=True, timeout=100)
         if result.returncode:
             diagnostics = (result.stderr + result.stdout).casefold()
+            error = f"Codex invocation failed with exit code {result.returncode}"
             for marker, label in (("rate_limit", "rate-limited"), ("usage_limit", "subscription quota unavailable"),
                                   ("not supported", "model or setting unsupported"),
                                   ("invalid configuration", "invalid CLI configuration")):
                 if marker in diagnostics:
-                    raise ValueError(f"Codex invocation failed: {label}")
-            raise ValueError(f"Codex invocation failed with exit code {result.returncode}")
+                    error = f"Codex invocation failed: {label}"
+                    break
+            try:
+                usage = turn_usage(result.stdout)
+            except (ValueError, KeyError, TypeError, AttributeError):
+                return {"_adapter_error": error}
+            return {"_adapter_error": error, "_usage": usage}
+
         usage = turn_usage(result.stdout)
-        step = json.loads(response_path.read_text(encoding="utf-8"))
-    if step["kind"] == "tool":
-        answer = {"tool": step["tool"], "arguments": json.loads(step["arguments_json"])}
-    else:
-        answer = {"answer": json.loads(step["answer_json"]), "citations": step["citations"]}
+        try:
+            step = json.loads(response_path.read_text(encoding="utf-8"))
+            if step["kind"] == "tool":
+                answer = {"tool": step["tool"], "arguments": json.loads(step["arguments_json"])}
+            else:
+                answer = {"answer": json.loads(step["answer_json"]), "citations": step["citations"]}
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            return {"_adapter_error": type(exc).__name__, "_usage": usage}
     return {**answer, "_usage": usage}
 
 

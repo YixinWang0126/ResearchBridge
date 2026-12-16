@@ -17,7 +17,7 @@ ResearchBridge is a self-hosted **Model Context Protocol (MCP) server** for team
 
 | Capability | What agents can do |
 | --- | --- |
-| **Search experiment history** | Browse research topics and filter records by text, decision or evidence status. |
+| **Search experiment history** | Browse research topics and search reports, experiment metadata and metrics. |
 | **Trace findings to evidence** | Retrieve conditions, metrics, reports and attestations. Each record has a digest that binds its contents. |
 | **Hand off a follow-up** | Submit a suggestion with experiment IDs and digests. A local agent or operator can review it and acknowledge the exact message. |
 
@@ -48,7 +48,7 @@ python -m pip install -e .
 researchbridge publish path/to/experiment-bundle
 ```
 
-Configure your local MCP client to launch `researchbridge stdio` from the project directory. Use `researchbridge --db PATH stdio` to select a specific catalog. For handoff, the local receiver can read and acknowledge messages with the CLI or connect over MCP using `stdio --receiver`.
+Configure your local MCP client to launch `researchbridge stdio` from the project directory. Use `researchbridge --db PATH stdio` to select a specific catalog. For handoff, the local receiver can read and acknowledge messages with the CLI or connect over MCP using `stdio --receiver`. To page through the MCP inbox, pass `next_after` from `read_pending_handoffs` as `after` on the next call.
 
 See the [experiment bundle format](docs/bundles.md) to register your own records.
 
@@ -99,7 +99,7 @@ We tested retrieval on 12 questions about metrics, comparisons, evidence status 
 | Total reported tokens | 926,163 | **716,932** |
 | Sum of case durations | 702.8 s | **660.9 s** |
 
-In this run, the structured tools yielded six more fully correct answers and used **22.6% fewer reported tokens**. The comparison covers one model and one small corpus. It measures evidence retrieval, while the walkthrough exercises suggestion delivery and acknowledgment separately. [Evaluation details](docs/evaluation.md) · [Run the CPU demo](docs/demo.md)
+In the recorded run for commit `281668d`, the structured tools yielded six more fully correct answers and used **22.6% fewer reported tokens**. The comparison covers one model and one small corpus. It measures evidence retrieval, while the walkthrough exercises suggestion delivery and acknowledgment separately. [Evaluation details](docs/evaluation.md) · [Run the CPU demo](docs/demo.md)
 
 ## Development
 
